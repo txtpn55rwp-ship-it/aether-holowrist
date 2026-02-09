@@ -1,0 +1,915 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aether — HoloWrist</title>
+  <meta name="description" content="Aether presents HoloWrist — a futuristic holographic wrist display." />
+  <meta name="theme-color" content="#0b1020" />
+
+  <style>
+    :root{
+      --bg0:#070a14;
+      --bg1:#0b1020;
+      --ink:#e9f2ff;
+      --muted:#a9b7d6;
+      --glass: rgba(255,255,255,.06);
+      --line: rgba(255,255,255,.14);
+      --accent:#7c5cff;
+      --accent2:#00e5ff;
+      --good:#00ffa3;
+      --warn:#ffcc66;
+      --shadow: 0 18px 80px rgba(0,0,0,.55);
+      --radius: 22px;
+      --radius2: 16px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+
+    body{
+      margin:0;
+      font-family: var(--sans);
+      color:var(--ink);
+      background:
+        radial-gradient(1200px 900px at 15% 10%, rgba(124,92,255,.35), transparent 55%),
+        radial-gradient(900px 700px at 85% 15%, rgba(0,229,255,.25), transparent 55%),
+        radial-gradient(900px 700px at 50% 95%, rgba(0,255,163,.18), transparent 55%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      overflow-x:hidden;
+    }
+
+    .grid{
+      position:fixed; inset:0;
+      pointer-events:none;
+      opacity:.35;
+      background:
+        linear-gradient(to right, rgba(255,255,255,.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,.06) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(600px 450px at 50% 35%, black 55%, transparent 100%);
+      animation: drift 18s linear infinite;
+      transform: translateZ(0);
+    }
+    @keyframes drift{
+      0%{transform:translate3d(0,0,0)}
+      100%{transform:translate3d(-48px,-48px,0)}
+    }
+
+    .noise{
+      position:fixed; inset:0;
+      pointer-events:none;
+      opacity:.07;
+      background-image:
+        repeating-linear-gradient(0deg, rgba(255,255,255,.03), rgba(255,255,255,.03) 1px, transparent 1px, transparent 3px);
+      mix-blend-mode: overlay;
+    }
+
+    .wrap{
+      width:min(1120px, 92vw);
+      margin: 0 auto;
+      padding: 28px 0 80px;
+      position:relative;
+      z-index:2;
+    }
+
+    header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      padding: 14px 0 22px;
+    }
+
+    .brand{
+      display:flex; align-items:center; gap:12px;
+      text-decoration:none;
+      color:var(--ink);
+    }
+
+    .logo{
+      width:42px; height:42px;
+      border-radius:14px;
+      background: radial-gradient(circle at 25% 25%, rgba(0,229,255,.9), rgba(124,92,255,.75) 55%, rgba(0,255,163,.35));
+      box-shadow: 0 10px 40px rgba(124,92,255,.25), 0 0 0 1px rgba(255,255,255,.12) inset;
+      position:relative;
+      overflow:hidden;
+    }
+    .logo:before{
+      content:"";
+      position:absolute; inset:-40%;
+      background: conic-gradient(from 180deg, transparent, rgba(255,255,255,.22), transparent 55%);
+      animation: spin 7s linear infinite;
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    .brand h1{
+      font-size: 18px;
+      margin:0;
+      letter-spacing:.22em;
+      text-transform:uppercase;
+    }
+
+    .chip{
+      font-family:var(--mono);
+      font-size:12px;
+      color:var(--muted);
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.10);
+      backdrop-filter: blur(10px);
+      white-space:nowrap;
+    }
+
+    .hero{
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 28px;
+      align-items:stretch;
+      margin-top: 10px;
+    }
+    @media (max-width: 920px){
+      .hero{grid-template-columns:1fr; gap:18px}
+    }
+
+    .card{
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border: 1px solid rgba(255,255,255,.10);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      position:relative;
+      overflow:hidden;
+    }
+    .card:before{
+      content:"";
+      position:absolute; inset:-1px;
+      background:
+        radial-gradient(700px 450px at 20% 10%, rgba(0,229,255,.14), transparent 55%),
+        radial-gradient(700px 450px at 85% 30%, rgba(124,92,255,.18), transparent 55%),
+        radial-gradient(700px 450px at 55% 95%, rgba(0,255,163,.10), transparent 55%);
+      pointer-events:none;
+    }
+    .card > *{position:relative; z-index:1}
+
+    .left{ padding: 30px 28px 26px; }
+    .right{
+      padding: 22px;
+      display:flex;
+      flex-direction:column;
+      gap: 14px;
+    }
+
+    .kicker{
+      font-family: var(--mono);
+      letter-spacing:.16em;
+      text-transform:uppercase;
+      color: var(--muted);
+      font-size: 12px;
+      margin:0 0 12px;
+    }
+
+    .title{
+      font-size: clamp(34px, 4.2vw, 56px);
+      line-height: 1.02;
+      margin: 0 0 14px;
+    }
+
+    .title .glow{
+      background: linear-gradient(90deg, var(--accent2), var(--accent), var(--good));
+      -webkit-background-clip:text;
+      background-clip:text;
+      color:transparent;
+      text-shadow: 0 0 30px rgba(0,229,255,.14);
+    }
+
+    .sub{
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.55;
+      margin: 0 0 22px;
+      max-width: 62ch;
+    }
+
+    .ctaRow{
+      display:flex; flex-wrap:wrap; gap: 12px;
+      margin-top: 10px;
+    }
+
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding: 12px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.05);
+      color: var(--ink);
+      text-decoration:none;
+      font-weight: 650;
+      letter-spacing:.02em;
+      transition: transform .15s ease, background .15s ease, border-color .15s ease;
+      user-select:none;
+    }
+    .btn:hover{
+      transform: translateY(-1px);
+      background: rgba(255,255,255,.08);
+      border-color: rgba(255,255,255,.22)
+    }
+    .btn.primary{
+      background: linear-gradient(90deg, rgba(0,229,255,.18), rgba(124,92,255,.18));
+      border-color: rgba(0,229,255,.28);
+    }
+    .btn.warn{
+      background: linear-gradient(90deg, rgba(255,204,102,.18), rgba(124,92,255,.14));
+      border-color: rgba(255,204,102,.25);
+    }
+    .btn svg{width:18px; height:18px; opacity:.9}
+
+    .specs{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+    @media (max-width: 520px){
+      .specs{grid-template-columns:1fr}
+    }
+
+    .spec{
+      border-radius: var(--radius2);
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+      padding: 14px;
+    }
+    .spec b{
+      display:block;
+      font-family: var(--mono);
+      letter-spacing:.10em;
+      text-transform:uppercase;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .spec span{color:var(--muted); font-size: 14px; line-height:1.35}
+
+    .mock{
+      height: 100%;
+      min-height: 360px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      position:relative;
+      isolation:isolate;
+    }
+
+    .holo{
+      width:min(420px, 100%);
+      aspect-ratio: 1 / 1;
+      position:relative;
+      border-radius: 34px;
+      background:
+        radial-gradient(circle at 25% 20%, rgba(0,229,255,.18), transparent 55%),
+        radial-gradient(circle at 70% 35%, rgba(124,92,255,.22), transparent 55%),
+        radial-gradient(circle at 50% 80%, rgba(0,255,163,.14), transparent 55%),
+        rgba(255,255,255,.03);
+      border: 1px solid rgba(255,255,255,.12);
+      box-shadow: 0 25px 110px rgba(0,0,0,.6);
+      overflow:hidden;
+    }
+
+    .holo:before{
+      content:"";
+      position:absolute; inset:-60%;
+      background: conic-gradient(from 90deg,
+        rgba(0,229,255,.0),
+        rgba(0,229,255,.18),
+        rgba(124,92,255,.16),
+        rgba(0,255,163,.10),
+        rgba(0,229,255,.0)
+      );
+      animation: spin 10s linear infinite;
+    }
+
+    .holo:after{
+      content:"";
+      position:absolute; inset:0;
+      background:
+        radial-gradient(200px 200px at 50% 35%, rgba(255,255,255,.12), transparent 65%),
+        linear-gradient(180deg, transparent, rgba(0,0,0,.35));
+      pointer-events:none;
+    }
+
+    .watch{
+      position:absolute;
+      inset: 0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding: 28px;
+    }
+
+    .watchFace{
+      width: 64%;
+      aspect-ratio: 1 / 1;
+      border-radius: 999px;
+      background:
+        radial-gradient(circle at 30% 25%, rgba(255,255,255,.14), rgba(255,255,255,.04) 45%, rgba(0,0,0,.18));
+      border: 1px solid rgba(255,255,255,.16);
+      box-shadow: 0 0 0 10px rgba(255,255,255,.03), 0 0 0 1px rgba(0,0,0,.35) inset;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .watchFace .ring{
+      position:absolute; inset: 10%;
+      border-radius:999px;
+      border: 1px dashed rgba(0,229,255,.35);
+      box-shadow: 0 0 35px rgba(0,229,255,.15);
+      animation: spin 14s linear infinite;
+    }
+
+    .watchFace .time{
+      position:absolute; inset:0;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:6px;
+      font-family: var(--mono);
+      text-align:center;
+    }
+
+    .watchFace .time .big{
+      font-size: 34px;
+      letter-spacing:.08em;
+    }
+
+    .watchFace .time .small{
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing:.16em;
+      text-transform:uppercase;
+    }
+
+    .projection{
+      position:absolute;
+      left:50%;
+      top: 6%;
+      transform: translateX(-50%);
+      width: 86%;
+      height: 52%;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(0,229,255,.16), rgba(124,92,255,.10));
+      border: 1px solid rgba(0,229,255,.20);
+      box-shadow: 0 0 60px rgba(0,229,255,.10);
+      opacity:.92;
+      backdrop-filter: blur(10px);
+      animation: float 3.8s ease-in-out infinite;
+    }
+
+    @keyframes float{
+      0%,100%{transform: translateX(-50%) translateY(0)}
+      50%{transform: translateX(-50%) translateY(-10px)}
+    }
+
+    .projection .ui{
+      position:absolute; inset: 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.18);
+      overflow:hidden;
+    }
+
+    .projection .ui:before{
+      content:"";
+      position:absolute; inset:0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.10), transparent);
+      transform: translateX(-120%);
+      animation: scan 2.6s linear infinite;
+      opacity:.8;
+    }
+
+    @keyframes scan{ to{transform: translateX(120%)} }
+
+    .ui .row{
+      display:flex; gap:10px;
+      padding: 10px 10px 0;
+    }
+
+    .pill{
+      height: 9px;
+      width: 44px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.10);
+      border: 1px solid rgba(255,255,255,.10);
+    }
+    .pill.wide{width: 78px}
+    .pill.good{background: rgba(0,255,163,.12); border-color: rgba(0,255,163,.18)}
+    .pill.blue{background: rgba(0,229,255,.12); border-color: rgba(0,229,255,.18)}
+    .pill.purple{background: rgba(124,92,255,.12); border-color: rgba(124,92,255,.18)}
+
+    .ui .grid2{
+      position:absolute; inset:0;
+      opacity:.22;
+      background:
+        linear-gradient(to right, rgba(255,255,255,.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,.08) 1px, transparent 1px);
+      background-size: 22px 22px;
+      mask-image: radial-gradient(240px 160px at 50% 55%, black 55%, transparent 100%);
+    }
+
+    /* NEW SECTIONS */
+    .sectionTitle{
+      margin: 24px 0 12px;
+      font-size: 14px;
+      letter-spacing:.14em;
+      text-transform:uppercase;
+      font-family: var(--mono);
+      color: rgba(255,255,255,.80);
+    }
+
+    .grid3{
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 14px;
+    }
+    @media (max-width: 920px){
+      .grid3{grid-template-columns:1fr}
+    }
+
+    .mini{
+      padding: 16px;
+      border-radius: var(--radius2);
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+    }
+    .mini h3{
+      margin:0 0 8px;
+      font-size: 14px;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+      font-family: var(--mono);
+    }
+    .mini p{
+      margin:0;
+      color:var(--muted);
+      line-height:1.45;
+      font-size: 14px;
+    }
+
+    .pricing{
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 14px;
+      margin-top: 10px;
+    }
+    @media (max-width: 920px){
+      .pricing{grid-template-columns:1fr}
+    }
+    .plan{
+      padding: 18px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+      position:relative;
+      overflow:hidden;
+    }
+    .plan.featured{
+      border-color: rgba(0,229,255,.25);
+      background: linear-gradient(180deg, rgba(0,229,255,.08), rgba(255,255,255,.03));
+    }
+    .plan .tag{
+      display:inline-block;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing:.14em;
+      text-transform:uppercase;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.18);
+      color: rgba(255,255,255,.8);
+      margin-bottom: 10px;
+    }
+    .plan h3{
+      margin:0 0 6px;
+      font-size: 18px;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+      font-family: var(--mono);
+    }
+    .price{
+      font-size: 34px;
+      margin: 8px 0 10px;
+      font-weight: 800;
+      letter-spacing:.02em;
+    }
+    .price small{
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .list{
+      margin: 10px 0 14px;
+      padding-left: 18px;
+      color: var(--muted);
+      line-height:1.55;
+      font-size: 14px;
+    }
+
+    .reviews{
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 14px;
+      margin-top: 10px;
+    }
+    @media (max-width: 920px){
+      .reviews{grid-template-columns:1fr}
+    }
+    .review{
+      padding: 16px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+    }
+    .stars{
+      font-family: var(--mono);
+      letter-spacing:.12em;
+      color: rgba(255,204,102,.95);
+      margin-bottom: 10px;
+    }
+    .review p{
+      margin:0 0 12px;
+      color: var(--muted);
+      line-height:1.5;
+      font-size: 14px;
+    }
+    .review b{
+      font-family: var(--mono);
+      letter-spacing:.10em;
+      text-transform:uppercase;
+      font-size: 12px;
+      color: rgba(255,255,255,.85);
+    }
+
+    .faq{
+      margin-top: 10px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 920px){
+      .faq{grid-template-columns:1fr}
+    }
+    details{
+      border-radius: var(--radius2);
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+      padding: 14px 14px;
+    }
+    summary{
+      cursor:pointer;
+      font-weight: 700;
+      letter-spacing:.02em;
+    }
+    details p{
+      margin: 10px 0 0;
+      color: var(--muted);
+      line-height:1.55;
+      font-size: 14px;
+    }
+
+    .signup{
+      margin-top: 14px;
+      padding: 18px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+      display:flex;
+      gap: 12px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .signup .text{
+      min-width: 220px;
+    }
+    .signup b{
+      display:block;
+      font-family: var(--mono);
+      letter-spacing:.10em;
+      text-transform:uppercase;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .signup span{
+      color: var(--muted);
+      font-size: 14px;
+      line-height:1.45;
+    }
+    .signup form{
+      display:flex;
+      gap: 10px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+      align-items:center;
+    }
+    input{
+      padding: 12px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.05);
+      color: var(--ink);
+      outline:none;
+      min-width: 240px;
+    }
+    input::placeholder{color: rgba(169,183,214,.65)}
+    .msg{
+      margin-top: 10px;
+      color: rgba(0,255,163,.85);
+      font-family: var(--mono);
+      letter-spacing:.08em;
+      text-transform:uppercase;
+      font-size: 12px;
+      display:none;
+    }
+
+    footer{
+      margin-top: 24px;
+      color: rgba(255,255,255,.55);
+      font-size: 13px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      flex-wrap:wrap;
+    }
+    footer a{color: rgba(0,229,255,.9); text-decoration:none}
+    .tiny{
+      font-family: var(--mono);
+      letter-spacing:.10em;
+      text-transform:uppercase;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="grid"></div>
+  <div class="noise"></div>
+
+  <div class="wrap">
+    <header>
+      <a class="brand" href="#">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>Aether</h1>
+          <div class="chip">prototype • school project</div>
+        </div>
+      </a>
+      <div class="chip">HoloWrist v1.0</div>
+    </header>
+
+    <!-- HERO -->
+    <main class="hero">
+      <section class="card left">
+        <p class="kicker">Holographic wrist display</p>
+
+        <h2 class="title">Meet <span class="glow">HoloWrist</span>.</h2>
+
+        <p class="sub">
+          Aether’s next-gen wearable projects a crisp, tablet-size holographic screen right above your wrist.
+          Watch videos, play games, or FaceTime friends — then <b>pinch the air</b> to resize the display instantly.
+        </p>
+
+        <div class="ctaRow">
+          <a class="btn primary" href="#pricing">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            Preorder now
+          </a>
+
+          <a class="btn warn" href="#pricing">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 7H4l2 10h12l2-10Z"/>
+              <path d="M9 7V5a3 3 0 0 1 6 0v2"/>
+            </svg>
+            Buy now
+          </a>
+
+          <a class="btn" href="#specs">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 7h16M4 12h10M4 17h16"/>
+            </svg>
+            View specs
+          </a>
+        </div>
+
+        <div class="specs" id="specs">
+          <div class="spec">
+            <b>Projection</b>
+            <span>10" floating HD hologram with smooth pinch-to-resize control.</span>
+          </div>
+          <div class="spec">
+            <b>Interface</b>
+            <span>Gesture + voice navigation, optimized for quick one-hand use.</span>
+          </div>
+          <div class="spec">
+            <b>Use cases</b>
+            <span>YouTube, games, homework tools, calls, and productivity widgets.</span>
+          </div>
+          <div class="spec">
+            <b>Design</b>
+            <span>Lightweight band with a futuristic glass-metal finish.</span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="card right">
+        <div class="mock" aria-label="HoloWrist concept mockup">
+          <div class="holo">
+            <div class="projection">
+              <div class="ui">
+                <div class="grid2"></div>
+                <div class="row">
+                  <div class="pill blue"></div>
+                  <div class="pill purple wide"></div>
+                  <div class="pill good"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="watch">
+              <div class="watchFace">
+                <div class="ring"></div>
+                <div class="time">
+                  <div class="big" id="time">11:17</div>
+                  <div class="small">AETHER • HOLO</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="mini" id="features">
+          <h3>Future-ready</h3>
+          <p>Built for the “next screen” era — your wrist becomes your personal holographic hub.</p>
+        </div>
+
+        <div class="mini">
+          <h3>Pinch to resize</h3>
+          <p>Make the display bigger for videos, smaller for quick notifications.</p>
+        </div>
+
+        <div class="mini">
+          <h3>Zero-weight screen</h3>
+          <p>The screen looks tablet-sized, but you’re not carrying a tablet.</p>
+        </div>
+      </aside>
+    </main>
+
+    <!-- PRICING -->
+    <h2 class="sectionTitle" id="pricing">Pricing</h2>
+    <div class="pricing">
+      <div class="plan">
+        <div class="tag">Starter</div>
+        <h3>HoloWrist Lite</h3>
+        <div class="price">$199 <small>prototype</small></div>
+        <ul class="list">
+          <li>8" projection mode</li>
+          <li>Basic gesture controls</li>
+          <li>Notifications + media</li>
+          <li>1-day battery</li>
+        </ul>
+        <a class="btn" href="#contact">Choose Lite</a>
+      </div>
+
+      <div class="plan featured">
+        <div class="tag">Most popular</div>
+        <h3>HoloWrist</h3>
+        <div class="price">$299 <small>best value</small></div>
+        <ul class="list">
+          <li>10" HD hologram</li>
+          <li>Pinch-to-resize</li>
+          <li>FaceTime + games</li>
+          <li>2-day battery</li>
+        </ul>
+        <a class="btn primary" href="#contact">Preorder HoloWrist</a>
+      </div>
+
+      <div class="plan">
+        <div class="tag">Elite</div>
+        <h3>HoloWrist Pro</h3>
+        <div class="price">$399 <small>premium</small></div>
+        <ul class="list">
+          <li>10" HD + boosted brightness</li>
+          <li>Voice + gesture combo mode</li>
+          <li>Security lock + privacy blur</li>
+          <li>3-day battery</li>
+        </ul>
+        <a class="btn" href="#contact">Choose Pro</a>
+      </div>
+    </div>
+
+    <!-- REVIEWS -->
+    <h2 class="sectionTitle">Reviews</h2>
+    <div class="reviews">
+      <div class="review">
+        <div class="stars">★★★★★</div>
+        <p>“It feels like sci-fi. The hologram is crazy and the pinch resizing is actually smooth.”</p>
+        <b>— Jordan R.</b>
+      </div>
+      <div class="review">
+        <div class="stars">★★★★★</div>
+        <p>“I used it for FaceTime and it legit looks like a floating tablet. The design is clean too.”</p>
+        <b>— Maya T.</b>
+      </div>
+      <div class="review">
+        <div class="stars">★★★★☆</div>
+        <p>“The future is definitely wearable. This would replace my phone for quick stuff instantly.”</p>
+        <b>— Chris W.</b>
+      </div>
+    </div>
+
+    <!-- FAQ -->
+    <h2 class="sectionTitle">FAQ</h2>
+    <div class="faq">
+      <details open>
+        <summary>Is HoloWrist real?</summary>
+        <p>
+          This is a <b>school project prototype concept</b>. The site is designed like a real product launch page.
+        </p>
+      </details>
+
+      <details>
+        <summary>How does the hologram work?</summary>
+        <p>
+          It uses a compact projection system that creates a floating display above the wrist, combined with
+          sensors for pinch + gesture tracking.
+        </p>
+      </details>
+
+      <details>
+        <summary>Can I play games and watch videos?</summary>
+        <p>
+          Yes — the concept is made for YouTube, games, and calling apps, with a smooth UI designed for holograms.
+        </p>
+      </details>
+
+      <details>
+        <summary>How do you resize the screen?</summary>
+        <p>
+          You pinch the air and spread your fingers to expand the hologram, or pinch inward to shrink it.
+        </p>
+      </details>
+    </div>
+
+    <!-- EMAIL SIGNUP -->
+    <div class="signup" id="contact">
+      <div class="text">
+        <b>Get launch updates</b>
+        <span>Enter your email to get preorder news + prototype updates (demo).</span>
+      </div>
+
+      <form id="form">
+        <input id="email" type="email" placeholder="your@email.com" required />
+        <button class="btn primary" type="submit">Notify me</button>
+      </form>
+    </div>
+
+    <div class="msg" id="msg">✓ you’re on the list. welcome to aether.</div>
+
+    <footer>
+      <div class="tiny">© <span id="year"></span> Aether • HoloWrist</div>
+      <div>Made for a school project • <a href="mailto:aether.project@school.com">aether.project@school.com</a></div>
+    </footer>
+  </div>
+
+  <script>
+    function pad(n){ return String(n).padStart(2,'0'); }
+    function tick(){
+      const d = new Date();
+      const h = pad(d.getHours());
+      const m = pad(d.getMinutes());
+      document.getElementById('time').textContent = `${h}:${m}`;
+    }
+    tick();
+    setInterval(tick, 1000 * 10);
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // fake signup
+    const form = document.getElementById("form");
+    const msg = document.getElementById("msg");
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      msg.style.display = "block";
+      form.reset();
+      msg.scrollIntoView({behavior:"smooth", block:"center"});
+    });
+  </script>
+</body>
+</html>
